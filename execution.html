@@ -1,0 +1,689 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ExamPro | Online Examination System</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--primary:#4f46e5;--dark:#172554;--light:#f5f7ff;--green:#16a34a}
+body{font-family:Arial,sans-serif;background:var(--light);color:#1e293b}
+button,input,select,textarea{font:inherit}
+button,a{cursor:pointer}
+button{border:0}
+a{text-decoration:none;color:inherit}
+header{background:var(--dark);color:white;padding:17px 6%;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.logo{font-size:24px;font-weight:bold}
+.logo span{color:#a5b4fc}
+nav{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+nav a:hover{color:#c7d2fe}
+.container{max-width:1150px;margin:35px auto;padding:0 20px}
+.hero{background:linear-gradient(120deg,#312e81,#6366f1);color:white;padding:65px 8%;border-radius:18px}
+.hero h1{font-size:clamp(30px,5vw,48px);max-width:700px;line-height:1.15;margin-bottom:18px}
+.hero p{font-size:17px;line-height:1.8;max-width:650px;color:#e0e7ff}
+.btn{display:inline-block;background:var(--primary);color:white;padding:12px 20px;border-radius:8px;margin:8px 5px 0 0;font-weight:bold}
+.btn:hover{opacity:.88}
+.btn-light{background:white;color:var(--primary)}
+.btn-red{background:#dc2626}
+.btn-green{background:var(--green)}
+.section-title{margin:35px 0 18px;font-size:25px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
+.card{background:white;border-radius:13px;padding:23px;box-shadow:0 5px 20px #0f172a0d;border:1px solid #e5e7eb}
+.card h3{margin:10px 0}
+.card p{color:#64748b;line-height:1.7;margin:10px 0}
+.emoji{font-size:34px}
+.tag{display:inline-block;padding:6px 10px;border-radius:20px;background:#eef2ff;color:#4338ca;font-size:12px;font-weight:bold}
+footer{text-align:center;padding:25px;background:var(--dark);color:#cbd5e1;margin-top:45px}
+.hidden{display:none!important}
+.form-card{max-width:480px;margin:35px auto;background:white;padding:30px;border-radius:15px;box-shadow:0 5px 25px #0f172a12}
+.form-card h2{margin-bottom:20px}
+.field{margin-bottom:16px}
+.field label{display:block;margin-bottom:7px;font-weight:bold;font-size:14px}
+.field input,.field select,.field textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:7px;background:white}
+.field textarea{min-height:110px;resize:vertical}
+.full{width:100%}
+.note{color:#64748b;font-size:13px;line-height:1.6;margin-top:12px}
+.stat{font-size:30px;font-weight:bold;color:var(--primary);margin:10px 0}
+.exam-layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(240px,1fr);gap:20px}
+.exam-panel,.palette-panel{background:white;border-radius:13px;padding:24px;border:1px solid #e2e8f0}
+.exam-top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:20px}
+.timer{background:#fee2e2;color:#b91c1c;font-weight:bold;padding:10px 14px;border-radius:8px}
+.question-text{font-size:19px;line-height:1.7;margin:24px 0}
+.option{display:flex;gap:12px;align-items:center;border:1px solid #dbe3ef;padding:14px;border-radius:9px;margin:10px 0;cursor:pointer}
+.option:hover{background:#eef2ff}
+.option input{accent-color:var(--primary);width:17px;height:17px}
+.exam-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:25px}
+.exam-actions button{flex:1}
+.palette{display:grid;grid-template-columns:repeat(5,minmax(30px,1fr));gap:8px;margin:18px 0}
+.qnum{padding:10px 4px;background:#e2e8f0;border-radius:7px;color:#334155}
+.qnum.answered{background:#16a34a;color:white}
+.qnum.review{background:#f59e0b;color:white}
+.qnum.current{outline:3px solid #818cf8}
+.legend{font-size:12px;color:#64748b;line-height:2}
+.result-score{font-size:42px;font-weight:bold;color:var(--primary);margin:15px 0}
+.progress{height:12px;background:#e2e8f0;border-radius:20px;overflow:hidden;margin:12px 0}
+.progress div{height:100%;background:var(--green)}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:white}
+th,td{padding:13px;text-align:left;border-bottom:1px solid #e2e8f0}
+th{background:#eef2ff}
+.review-item{padding:16px;border:1px solid #e2e8f0;border-radius:9px;margin:12px 0;background:white}
+.admin-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
+.admin-tabs button{padding:10px 14px;border-radius:7px;background:#e0e7ff;color:#3730a3}
+.empty{text-align:center;padding:35px;color:#64748b}
+@media(max-width:750px){
+ header{padding:16px 5%}
+ nav{gap:12px;font-size:14px}
+ .container{margin:20px auto}
+ .hero{padding:40px 24px}
+ .exam-layout{grid-template-columns:1fr}
+ .exam-panel,.palette-panel{padding:17px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <a class="logo" href="#" onclick="home();return false">Exam<span>Pro.</span></a>
+  <nav>
+    <a href="#" onclick="home();return false">Home</a>
+    <a href="#" onclick="showExams();return false">Exams</a>
+    <a href="#" onclick="showResults();return false">Results</a>
+    <a href="#" id="navLogin" onclick="showLogin();return false">Login</a>
+    <a href="#" id="navDashboard" class="hidden" onclick="dashboard();return false">Dashboard</a>
+    <a href="#" id="navLogout" class="hidden" onclick="logout();return false">Logout</a>
+  </nav>
+</header>
+
+<main class="container">
+
+<!-- HOME -->
+<section id="homePage">
+  <div class="hero">
+    <span class="tag">SMART LEARNING • BETTER RESULTS</span>
+    <h1>Prepare for your next big exam.</h1>
+    <p>Practice EAMCET and JEE Main-style tests, improve your speed, check your results and understand your performance with ExamPro.</p>
+    <a class="btn btn-light" href="#" onclick="showExams();return false">Explore Exams →</a>
+    <a class="btn" style="background:#312e81;border:1px solid #c7d2fe" href="#" onclick="showRegister();return false">Create Account</a>
+  </div>
+
+  <h2 class="section-title">What would you like to prepare for?</h2>
+  <div class="grid">
+    <article class="card">
+      <div class="emoji">🎯</div><span class="tag">MCQ TEST</span>
+      <h3>EAMCET Practice</h3>
+      <p>Practice Physics, Chemistry and Mathematics-style objective questions.</p>
+      <button class="btn" onclick="startExam('eamcet')">Start Practice</button>
+    </article>
+    <article class="card">
+      <div class="emoji">🚀</div><span class="tag">JEE PREPARATION</span>
+      <h3>JEE Main Practice</h3>
+      <p>Try entrance-exam-style questions and calculate your practice score.</p>
+      <button class="btn" onclick="startExam('mains')">Start Practice</button>
+    </article>
+    <article class="card">
+      <div class="emoji">📚</div><span class="tag">QUICK TEST</span>
+      <h3>Mini Mock Test</h3>
+      <p>Take a short test to improve your accuracy and time management.</p>
+      <button class="btn" onclick="startExam('practice')">Start Test</button>
+    </article>
+  </div>
+
+  <h2 class="section-title">Features of ExamPro</h2>
+  <div class="grid">
+    <article class="card"><div class="emoji">⏱️</div><h3>Exam Timer</h3><p>Countdown timer and automatic submission when time expires.</p></article>
+    <article class="card"><div class="emoji">📝</div><h3>Question Palette</h3><p>Move between questions and mark questions for review.</p></article>
+    <article class="card"><div class="emoji">📊</div><h3>Instant Results</h3><p>See correct answers, wrong answers, percentage and score.</p></article>
+    <article class="card"><div class="emoji">📈</div><h3>Exam History</h3><p>Review previous attempts saved in this browser.</p></article>
+  </div>
+</section>
+
+<!-- REGISTER -->
+<section id="registerPage" class="hidden">
+  <div class="form-card">
+    <h2>Create Student Account</h2>
+    <form id="registerForm">
+      <div class="field"><label>Full Name</label><input name="name" required maxlength="80" placeholder="Enter your name"></div>
+      <div class="field"><label>Email</label><input name="email" type="email" required placeholder="student@example.com"></div>
+      <div class="field"><label>Mobile Number</label><input name="phone" type="tel" required placeholder="Enter mobile number"></div>
+      <div class="field"><label>Password</label><input name="password" type="password" minlength="6" required placeholder="At least 6 characters"></div>
+      <button class="btn full" type="submit">Register</button>
+    </form>
+    <p class="note">Already registered? <a href="#" onclick="showLogin();return false">Login here</a></p>
+    <p class="note">Demo only: account information is stored in this browser, not in a secure server database.</p>
+  </div>
+</section>
+
+<!-- LOGIN -->
+<section id="loginPage" class="hidden">
+  <div class="form-card">
+    <h2>Student Login</h2>
+    <form id="loginForm">
+      <div class="field"><label>Email</label><input name="email" type="email" required placeholder="Enter email"></div>
+      <div class="field"><label>Password</label><input name="password" type="password" required placeholder="Enter password"></div>
+      <button class="btn full" type="submit">Login</button>
+    </form>
+    <p class="note">New student? <a href="#" onclick="showRegister();return false">Create account</a></p>
+  </div>
+</section>
+
+<!-- DASHBOARD -->
+<section id="dashboardPage" class="hidden">
+  <h1 id="welcomeText">Student Dashboard</h1>
+  <p class="note">Welcome to your personal examination dashboard.</p>
+  <div class="grid" style="margin-top:20px">
+    <article class="card"><h3>Tests Completed</h3><div class="stat" id="totalAttempts">0</div></article>
+    <article class="card"><h3>Best Score</h3><div class="stat" id="bestScore">0%</div></article>
+    <article class="card"><h3>Average Score</h3><div class="stat" id="averageScore">0%</div></article>
+  </div>
+  <h2 class="section-title">Continue Preparation</h2>
+  <div class="grid">
+    <article class="card"><h3>EAMCET</h3><p>Objective mock test.</p><button class="btn" onclick="startExam('eamcet')">Start</button></article>
+    <article class="card"><h3>JEE Main</h3><p>Objective mock test.</p><button class="btn" onclick="startExam('mains')">Start</button></article>
+    <article class="card"><h3>Practice</h3><p>Short objective test.</p><button class="btn" onclick="startExam('practice')">Start</button></article>
+  </div>
+  <button class="btn" onclick="showResults()">View My Results</button>
+</section>
+
+<!-- EXAM LIST -->
+<section id="examsPage" class="hidden">
+  <h1>Available Mock Tests</h1>
+  <p class="note">These are sample practice tests, not official examination papers.</p>
+  <div class="grid" style="margin-top:20px">
+    <article class="card"><div class="emoji">🎯</div><h3>EAMCET Mock Test</h3><p>5 sample questions • 5 minutes</p><p>Correct: +1 • Wrong: −0.25</p><button class="btn" onclick="startExam('eamcet')">Start Exam</button></article>
+    <article class="card"><div class="emoji">🚀</div><h3>JEE Main Mock Test</h3><p>5 sample questions • 5 minutes</p><p>Correct: +4 • Wrong: −1</p><button class="btn" onclick="startExam('mains')">Start Exam</button></article>
+    <article class="card"><div class="emoji">📘</div><h3>Mini Practice Test</h3><p>5 sample questions • 3 minutes</p><p>Correct: +1 • Wrong: 0</p><button class="btn" onclick="startExam('practice')">Start Exam</button></article>
+  </div>
+</section>
+
+<!-- INSTRUCTIONS -->
+<section id="instructionsPage" class="hidden">
+  <div class="form-card" style="max-width:700px">
+    <h2 id="instructionTitle">Exam Instructions</h2>
+    <ul style="padding-left:22px;line-height:2">
+      <li>Read every question carefully.</li>
+      <li>Select one option for each objective question.</li>
+      <li>Use Previous and Save & Next to navigate.</li>
+      <li>Use Mark for Review if you want to revisit a question.</li>
+      <li>Negative marks may apply to incorrect answers.</li>
+      <li>Submitting the exam will calculate your practice score.</li>
+      <li>The exam is submitted automatically when the timer ends.</li>
+    </ul>
+    <p class="note">This demonstration contains sample questions. It is not an official EAMCET or JEE examination.</p>
+    <button class="btn btn-green" onclick="confirmStart()">I Understand — Start Exam</button>
+    <button class="btn" style="background:#64748b" onclick="showExams()">Cancel</button>
+  </div>
+</section>
+
+<!-- EXAM ROOM -->
+<section id="examPage" class="hidden">
+  <div class="exam-top">
+    <div><h2 id="examTitle">Mock Test</h2><p class="note" id="examProgress">Question 1</p></div>
+    <div class="timer">Time Left: <span id="timer">05:00</span></div>
+  </div>
+
+  <div class="exam-layout">
+    <div class="exam-panel">
+      <h3 id="questionHeading">Question 1</h3>
+      <p class="question-text" id="questionText"></p>
+      <div id="optionsArea"></div>
+      <div class="exam-actions">
+        <button class="btn" style="background:#64748b" onclick="previousQuestion()">← Previous</button>
+        <button class="btn" style="background:#d97706" onclick="markReview()">Mark for Review</button>
+        <button class="btn" onclick="saveNext()">Save & Next →</button>
+      </div>
+      <button class="btn btn-red" style="margin-top:20px" onclick="submitExam(false)">Submit Exam</button>
+    </div>
+
+    <aside class="palette-panel">
+      <h3>Question Palette</h3>
+      <div class="palette" id="questionPalette"></div>
+      <div class="legend">
+        🟩 Answered<br>
+        🟧 Marked for review<br>
+        ⬜ Not answered<br>
+        🟪 Current question
+      </div>
+      <p class="note">Click a question number to navigate directly.</p>
+    </aside>
+  </div>
+</section>
+
+<!-- RESULTS -->
+<section id="resultPage" class="hidden">
+  <div class="card">
+    <span class="tag">TEST COMPLETED</span>
+    <h1 style="margin-top:15px">Your Examination Result</h1>
+    <p id="resultExamName" class="note"></p>
+    <div class="result-score" id="resultScore">0 / 5</div>
+    <p id="resultPercent">Percentage: 0%</p>
+    <div class="progress"><div id="resultBar" style="width:0%"></div></div>
+    <div class="grid" style="margin-top:25px">
+      <article class="card"><h3>Correct</h3><div class="stat" id="correctCount">0</div></article>
+      <article class="card"><h3>Wrong</h3><div class="stat" id="wrongCount">0</div></article>
+      <article class="card"><h3>Unanswered</h3><div class="stat" id="unansweredCount">0</div></article>
+    </div>
+    <p class="note" id="resultMessage"></p>
+    <button class="btn" onclick="showSolutions()">Review Answers</button>
+    <button class="btn btn-green" onclick="startExam(lastExam)">Try Again</button>
+    <button class="btn" style="background:#64748b" onclick="showResults()">Exam History</button>
+    <button class="btn" style="background:#64748b" onclick="home()">Home</button>
+  </div>
+</section>
+
+<!-- SOLUTIONS -->
+<section id="solutionsPage" class="hidden">
+  <h1>Answer Review</h1>
+  <p class="note">Check your selected answers against the sample answer key.</p>
+  <div id="solutionsList"></div>
+  <button class="btn" onclick="showResults()">Back to Results</button>
+</section>
+
+<!-- HISTORY -->
+<section id="historyPage" class="hidden">
+  <h1>My Exam Results</h1>
+  <div class="table-wrap" style="margin-top:20px">
+    <table>
+      <thead><tr><th>Exam</th><th>Score</th><th>Percentage</th><th>Date</th></tr></thead>
+      <tbody id="historyRows"></tbody>
+    </table>
+  </div>
+  <p id="historyEmpty" class="empty hidden">No completed exams yet. Start a mock test to see your results.</p>
+  <button class="btn" onclick="showExams()">Take Another Exam</button>
+</section>
+
+<!-- PROFILE -->
+<section id="profilePage" class="hidden">
+  <div class="form-card">
+    <h2>My Profile</h2>
+    <div class="field"><label>Full Name</label><input id="profileName" readonly></div>
+    <div class="field"><label>Email</label><input id="profileEmail" readonly></div>
+    <div class="field"><label>Mobile</label><input id="profilePhone" readonly></div>
+    <p class="note">Profile editing can be connected to a secure backend in the full version.</p>
+    <button class="btn" onclick="dashboard()">Back to Dashboard</button>
+  </div>
+</section>
+
+<!-- DEMO ADMIN -->
+<section id="adminPage" class="hidden">
+  <h1>Demo Admin Dashboard</h1>
+  <p class="note">This dashboard shows locally saved demo records. It is not protected by server-side admin authentication.</p>
+  <div class="grid" style="margin-top:20px">
+    <article class="card"><h3>Registered Demo Users</h3><div class="stat" id="adminUsers">0</div></article>
+    <article class="card"><h3>Completed Attempts</h3><div class="stat" id="adminAttempts">0</div></article>
+  </div>
+  <h2 class="section-title">All Student Results</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Student</th><th>Exam</th><th>Score</th><th>Percentage</th><th>Date</th></tr></thead>
+      <tbody id="adminRows"></tbody>
+    </table>
+  </div>
+  <button class="btn" onclick="home()">Home</button>
+</section>
+
+</main>
+
+<footer>
+  <p><strong>ExamPro</strong> — Online Examination & Evaluation System</p>
+  <p style="margin-top:8px;font-size:13px">Educational project demo • Not an official examination platform</p>
+</footer>
+
+<script>
+"use strict";
+
+const questions = {
+  eamcet: [
+    {q:"If x + 5 = 12, what is x?",o:["5","6","7","8"],a:2,s:"Subtract 5 from both sides: x = 12 − 5 = 7."},
+    {q:"What is the derivative of x²?",o:["x","2x","x³","2"],a:1,s:"Using the power rule, d(x²)/dx = 2x."},
+    {q:"What is the SI unit of force?",o:["Joule","Watt","Newton","Pascal"],a:2,s:"Force is measured in newtons (N)."},
+    {q:"The chemical symbol for Sodium is:",o:["S","So","Na","N"],a:2,s:"Na comes from the Latin name natrium."},
+    {q:"What is the value of sin 90°?",o:["0","1","−1","1/2"],a:1,s:"sin 90° = 1."}
+  ],
+  mains: [
+    {q:"What is the derivative of sin(x)?",o:["−sin(x)","cos(x)","tan(x)","−cos(x)"],a:1,s:"The derivative of sin(x) is cos(x)."},
+    {q:"Which particle has a negative electric charge?",o:["Proton","Neutron","Electron","Alpha particle"],a:2,s:"An electron carries a negative electric charge."},
+    {q:"What is the pH of a neutral solution at 25°C?",o:["0","5","7","14"],a:2,s:"A neutral aqueous solution has pH 7 at 25°C."},
+    {q:"The SI unit of electrical resistance is:",o:["Volt","Ampere","Ohm","Coulomb"],a:2,s:"Electrical resistance is measured in ohms (Ω)."},
+    {q:"If a = 3 and b = 4, then a² + b² equals:",o:["7","12","25","49"],a:2,s:"3² + 4² = 9 + 16 = 25."}
+  ],
+  practice: [
+    {q:"Which language is used to structure web pages?",o:["HTML","SQL","C","Python"],a:0,s:"HTML provides the structure of web pages."},
+    {q:"Which CSS property changes text colour?",o:["font-style","color","background","text-align"],a:1,s:"The CSS color property sets text colour."},
+    {q:"Which keyword declares a JavaScript variable?",o:["define","dim","let","integer"],a:2,s:"let declares a block-scoped JavaScript variable."},
+    {q:"What does CPU stand for?",o:["Central Processing Unit","Computer Power Utility","Central Program User","Control Processing Upload"],a:0,s:"CPU stands for Central Processing Unit."},
+    {q:"Which data structure follows FIFO?",o:["Stack","Queue","Tree","Graph"],a:1,s:"A queue follows First In, First Out (FIFO)."}
+  ]
+};
+
+const config = {
+  eamcet:{name:"EAMCET Practice Test",minutes:5,correct:1,negative:0.25},
+  mains:{name:"JEE Main Practice Test",minutes:5,correct:4,negative:1},
+  practice:{name:"Mini Practice Test",minutes:3,correct:1,negative:0}
+};
+
+let currentUser = null;
+let lastExam = "eamcet";
+let activeExam = "eamcet";
+let questionIndex = 0;
+let selected = [];
+let marked = [];
+let secondsLeft = 0;
+let timerId = null;
+let submittedResult = null;
+
+const pageIds = [
+  "homePage","registerPage","loginPage","dashboardPage","examsPage",
+  "instructionsPage","examPage","resultPage","solutionsPage",
+  "historyPage","profilePage","adminPage"
+];
+
+function readStore(key, fallback=[]) {
+  try { return JSON.parse(localStorage.getItem(key)) || fallback; }
+  catch(e) { return fallback; }
+}
+function saveStore(key, value) {
+  localStorage.setItem(key, JSON.stringify(value));
+}
+function users() { return readStore("exampro_users"); }
+function history() { return readStore("exampro_results"); }
+
+function showPage(id) {
+  pageIds.forEach(p => document.getElementById(p).classList.add("hidden"));
+  document.getElementById(id).classList.remove("hidden");
+  window.scrollTo(0,0);
+  updateNav();
+}
+function updateNav() {
+  document.getElementById("navLogin").classList.toggle("hidden",!!currentUser);
+  document.getElementById("navDashboard").classList.toggle("hidden",!currentUser);
+  document.getElementById("navLogout").classList.toggle("hidden",!currentUser);
+}
+function home() { showPage("homePage"); }
+function showRegister() { showPage("registerPage"); }
+function showLogin() { showPage("loginPage"); }
+function showExams() { showPage("examsPage"); }
+
+function logout() {
+  currentUser = null;
+  updateNav();
+  home();
+}
+
+document.getElementById("registerForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  const f = new FormData(this);
+  const name = String(f.get("name")).trim();
+  const email = String(f.get("email")).trim().toLowerCase();
+  const phone = String(f.get("phone")).trim();
+  const password = String(f.get("password"));
+
+  if(password.length < 6) return alert("Password must have at least 6 characters.");
+  if(users().some(u=>u.email===email)) return alert("This email is already registered.");
+
+  const all = users();
+  all.push({name,email,phone,password});
+  saveStore("exampro_users",all);
+  alert("Registration successful. Please log in.");
+  this.reset();
+  showLogin();
+});
+
+document.getElementById("loginForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  const f = new FormData(this);
+  const email = String(f.get("email")).trim().toLowerCase();
+  const password = String(f.get("password"));
+  const u = users().find(u=>u.email===email && u.password===password);
+
+  if(!u) return alert("Invalid email or password.");
+  currentUser = {name:u.name,email:u.email,phone:u.phone};
+  this.reset();
+  dashboard();
+});
+
+function dashboard() {
+  if(!currentUser) return showLogin();
+  showPage("dashboardPage");
+  document.getElementById("welcomeText").textContent = "Welcome, " + currentUser.name + "!";
+  const mine = history().filter(r=>r.email===currentUser.email);
+  document.getElementById("totalAttempts").textContent = mine.length;
+  document.getElementById("bestScore").textContent =
+    (mine.length ? Math.max(...mine.map(r=>r.percentage)) : 0) + "%";
+  document.getElementById("averageScore").textContent =
+    (mine.length ? Math.round(mine.reduce((s,r)=>s+r.percentage,0)/mine.length) : 0) + "%";
+}
+
+function startExam(type) {
+  if(!currentUser) {
+    alert("Please register or log in before starting an exam.");
+    return showLogin();
+  }
+  if(!questions[type]) return alert("Exam not found.");
+  activeExam = type;
+  lastExam = type;
+  showPage("instructionsPage");
+  document.getElementById("instructionTitle").textContent = config[type].name + " — Instructions";
+}
+
+function confirmStart() {
+  questionIndex = 0;
+  selected = Array(questions[activeExam].length).fill(null);
+  marked = Array(questions[activeExam].length).fill(false);
+  secondsLeft = config[activeExam].minutes * 60;
+  document.getElementById("examTitle").textContent = config[activeExam].name;
+  showPage("examPage");
+  renderQuestion();
+  updateTimer();
+  clearInterval(timerId);
+  timerId = setInterval(()=>{
+    secondsLeft--;
+    updateTimer();
+    if(secondsLeft<=0) submitExam(true);
+  },1000);
+}
+
+function updateTimer() {
+  const m = Math.floor(Math.max(0,secondsLeft)/60);
+  const s = Math.max(0,secondsLeft)%60;
+  document.getElementById("timer").textContent =
+    String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+}
+
+function renderQuestion() {
+  const q = questions[activeExam][questionIndex];
+  document.getElementById("questionHeading").textContent =
+    "Question " + (questionIndex+1);
+  document.getElementById("examProgress").textContent =
+    "Question " + (questionIndex+1) + " of " + questions[activeExam].length;
+  document.getElementById("questionText").textContent = q.q;
+
+  const area = document.getElementById("optionsArea");
+  area.replaceChildren();
+
+  q.o.forEach((option,i)=>{
+    const label = document.createElement("label");
+    label.className = "option";
+    const radio = document.createElement("input");
+    radio.type = "radio";
+    radio.name = "answer";
+    radio.value = i;
+    radio.checked = selected[questionIndex]===i;
+    radio.addEventListener("change",()=>{selected[questionIndex]=i;renderPalette();});
+    const text = document.createElement("span");
+    text.textContent = String.fromCharCode(65+i)+". "+option;
+    label.append(radio,text);
+    area.append(label);
+  });
+  renderPalette();
+}
+
+function renderPalette() {
+  const palette = document.getElementById("questionPalette");
+  palette.replaceChildren();
+  selected.forEach((answer,i)=>{
+    const b = document.createElement("button");
+    b.className = "qnum";
+    b.textContent = i+1;
+    if(answer!==null) b.classList.add("answered");
+    if(marked[i]) b.classList.add("review");
+    if(i===questionIndex) b.classList.add("current");
+    b.addEventListener("click",()=>{questionIndex=i;renderQuestion();});
+    palette.append(b);
+  });
+}
+
+function previousQuestion() {
+  if(questionIndex>0){questionIndex--;renderQuestion();}
+}
+function saveNext() {
+  if(questionIndex<questions[activeExam].length-1){questionIndex++;renderQuestion();}
+  else alert("You are on the last question. Review your answers or submit the exam.");
+}
+function markReview() {
+  marked[questionIndex]=!marked[questionIndex];
+  if(questionIndex<questions[activeExam].length-1) questionIndex++;
+  renderQuestion();
+}
+
+function submitExam(auto=false) {
+  if(!questions[activeExam]) return;
+  if(!auto && !confirm("Are you sure you want to submit the examination?")) return;
+  clearInterval(timerId);
+  timerId = null;
+
+  const qs = questions[activeExam];
+  const c = config[activeExam];
+  let correct=0,wrong=0,unanswered=0,score=0;
+
+  qs.forEach((q,i)=>{
+    if(selected[i]===null) unanswered++;
+    else if(selected[i]===q.a){correct++;score+=c.correct;}
+    else {wrong++;score-=c.negative;}
+  });
+
+  const maxMarks = qs.length*c.correct;
+  score = Math.max(0,score);
+  const percentage = Math.round(score/maxMarks*10000)/100;
+
+  submittedResult = {
+    email:currentUser.email,
+    name:currentUser.name,
+    exam:activeExam,
+    examName:c.name,
+    score:Math.round(score*100)/100,
+    maxMarks,
+    percentage,
+    correct,wrong,unanswered,
+    date:new Date().toLocaleString(),
+    answers:[...selected]
+  };
+
+  const all = history();
+  all.push(submittedResult);
+  saveStore("exampro_results",all);
+
+  document.getElementById("resultExamName").textContent =
+    c.name + (auto ? " • Auto-submitted when time expired" : "");
+  document.getElementById("resultScore").textContent =
+    submittedResult.score+" / "+maxMarks;
+  document.getElementById("resultPercent").textContent =
+    "Percentage: "+percentage+"%";
+  document.getElementById("resultBar").style.width =
+    Math.min(100,percentage)+"%";
+  document.getElementById("correctCount").textContent = correct;
+  document.getElementById("wrongCount").textContent = wrong;
+  document.getElementById("unansweredCount").textContent = unanswered;
+  document.getElementById("resultMessage").textContent =
+    percentage>=80 ? "Excellent work! Keep practising." :
+    percentage>=50 ? "Good effort. Review your mistakes and try again." :
+    "Keep practising. Review the solutions to improve your score.";
+
+  showPage("resultPage");
+}
+
+function showSolutions() {
+  if(!submittedResult) return showResults();
+  const list = document.getElementById("solutionsList");
+  list.replaceChildren();
+  questions[submittedResult.exam].forEach((q,i)=>{
+    const box = document.createElement("article");
+    box.className = "review-item";
+    const title = document.createElement("h3");
+    title.textContent = "Question "+(i+1)+": "+q.q;
+    const yours = document.createElement("p");
+    yours.style.marginTop = "10px";
+    yours.textContent = "Your answer: "+
+      (submittedResult.answers[i]===null ? "Not answered" :
+      q.o[submittedResult.answers[i]]);
+    const correct = document.createElement("p");
+    correct.style.marginTop = "8px";
+    correct.textContent = "Correct answer: "+q.o[q.a];
+    const result = document.createElement("p");
+    result.style.marginTop = "8px";
+    result.style.fontWeight = "bold";
+    result.style.color = submittedResult.answers[i]===q.a ? "#16a34a" : "#dc2626";
+    result.textContent = submittedResult.answers[i]===q.a ? "Correct" :
+      submittedResult.answers[i]===null ? "Unanswered" : "Incorrect";
+    const explain = document.createElement("p");
+    explain.className = "note";
+    explain.textContent = "Explanation: "+q.s;
+    box.append(title,yours,correct,result,explain);
+    list.append(box);
+  });
+  showPage("solutionsPage");
+}
+
+function showResults() {
+  if(!currentUser) return showLogin();
+  const mine = history().filter(r=>r.email===currentUser.email).reverse();
+  const body = document.getElementById("historyRows");
+  body.replaceChildren();
+  mine.forEach(r=>{
+    const tr = document.createElement("tr");
+    [r.examName,r.score+" / "+r.maxMarks,r.percentage+"%",r.date].forEach(value=>{
+      const td = document.createElement("td");
+      td.textContent = value;
+      tr.append(td);
+    });
+    body.append(tr);
+  });
+  document.getElementById("historyEmpty").classList.toggle("hidden",mine.length>0);
+  showPage("historyPage");
+}
+
+function showProfile() {
+  if(!currentUser) return showLogin();
+  document.getElementById("profileName").value=currentUser.name;
+  document.getElementById("profileEmail").value=currentUser.email;
+  document.getElementById("profilePhone").value=currentUser.phone||"";
+  showPage("profilePage");
+}
+
+/* Demo admin view: no secure admin login is provided. */
+function showAdminDemo() {
+  const allUsers=users(),allResults=history();
+  document.getElementById("adminUsers").textContent=allUsers.length;
+  document.getElementById("adminAttempts").textContent=allResults.length;
+  const body=document.getElementById("adminRows");
+  body.replaceChildren();
+  allResults.slice().reverse().forEach(r=>{
+    const tr=document.createElement("tr");
+    [r.name,r.examName,r.score+" / "+r.maxMarks,r.percentage+"%",r.date].forEach(v=>{
+      const td=document.createElement("td");
+      td.textContent=v;
+      tr.append(td);
+    });
+    body.append(tr);
+  });
+  showPage("adminPage");
+}
+
+updateNav();
+</script>
+
+</body>
+</html>
